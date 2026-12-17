@@ -1,7 +1,7 @@
 import type { InstagramMediaItem } from '../lib/instagram/types';
 import type { MediaItem } from '../lib/types';
 
-import { INSTAGRAM_ORIGIN, INSTAGRAM_WEB_APP_ID } from '../lib/constants';
+import { GRAPHQL_PATH, INSTAGRAM_ORIGIN, INSTAGRAM_WEB_APP_ID } from '../lib/constants';
 import { makeMediaItem } from '../lib/instagram/helpers';
 
 const POST_QUERY_NAME = 'PolarisPostRootQuery';
@@ -24,7 +24,7 @@ type PostResponse = {
 
 // FETCH \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-export async function fetchApi<T>(path: `/api/v1/${string}` | `/graphql/${string}`, body?: URLSearchParams, extraHeaders?: Record<string, string>): Promise<T> {
+export async function fetchApi<T>(path: `/api/${string}`, body?: URLSearchParams, extraHeaders?: Record<string, string>): Promise<T> {
 	const headers: Record<string, string> = {
 		'x-csrftoken': document.cookie.match(/csrftoken=([^;]+)/)?.[ 1 ] ?? '',
 		'x-ig-app-id': INSTAGRAM_WEB_APP_ID,
@@ -45,7 +45,12 @@ export async function fetchApi<T>(path: `/api/v1/${string}` | `/graphql/${string
 		throw new Error(`Instagram fetch ${path}: HTTP ${response.status}`);
 	}
 
-	return response.json() as Promise<T>;
+	const text = await response.text();
+	if (text.startsWith('<')) {
+		throw new Error(`Instagram fetch ${path}: got HTML instead of JSON`);
+	}
+
+	return JSON.parse(text) as T;
 }
 
 // The REST endpoint /api/v1/media/{id}/info/ sometimes only returns the 1080px
@@ -64,7 +69,7 @@ export async function fetchPost(shortcode: string): Promise<MediaItem> {
 		server_timestamps: 'true',
 	});
 
-	const data = await fetchApi<PostResponse>('/graphql/query', body, { 'x-fb-friendly-name': POST_QUERY_NAME });
+	const data = await fetchApi<PostResponse>(GRAPHQL_PATH, body, { 'x-fb-friendly-name': POST_QUERY_NAME });
 	const item = data.data?.xdt_api__v1__media__shortcode__web_info?.items.at(0);
 	if (!item) {
 		throw new Error(`Post query: ${data.errors?.[ 0 ]?.message ?? `no post found for ${shortcode}`}`);

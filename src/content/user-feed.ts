@@ -2,6 +2,7 @@ import pMap from 'p-map';
 
 import type { ShortcodeFeedPage } from '../lib/types';
 
+import { GRAPHQL_PATH } from '../lib/constants';
 import { logError } from '../lib/logger';
 import { fetchApi, findFbDtsg } from './api';
 import * as Buttons from './helpers/buttons';
@@ -52,7 +53,7 @@ async function getUserFeed(username: string, next?: string): Promise<ShortcodeFe
 		server_timestamps: 'true',
 	});
 
-	const data = await fetchApi<UserFeedResponse>('/graphql/query', body, { 'x-fb-friendly-name': FEED_QUERY_NAME });
+	const data = await fetchApi<UserFeedResponse>(GRAPHQL_PATH, body, { 'x-fb-friendly-name': FEED_QUERY_NAME });
 	const feed = data.data?.xdt_api__v1__feed__user_timeline_graphql_connection;
 	if (!feed) {
 		throw new Error(`Feed query: ${data.errors?.[ 0 ]?.message ?? `no posts found for ${username}`}`);

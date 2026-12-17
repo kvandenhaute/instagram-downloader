@@ -2,6 +2,7 @@ import pMap from 'p-map';
 
 import type { ShortcodeFeedPage } from '../lib/types';
 
+import { GRAPHQL_PATH } from '../lib/constants';
 import { logError } from '../lib/logger';
 import { fetchApi, findFbDtsg } from './api';
 import * as Buttons from './helpers/buttons';
@@ -50,7 +51,7 @@ async function getUserClips(userId: number, next?: string): Promise<ShortcodeFee
 		server_timestamps: 'true',
 	});
 
-	const data = await fetchApi<UserClipsResponse>('/graphql/query', body, { 'x-fb-friendly-name': CLIPS_QUERY_NAME });
+	const data = await fetchApi<UserClipsResponse>(GRAPHQL_PATH, body, { 'x-fb-friendly-name': CLIPS_QUERY_NAME });
 	const clips = data.data?.fetch__XDTUserDict?.clips_connection;
 	if (!clips) {
 		throw new Error(`Clips query: ${data.errors?.[ 0 ]?.message ?? `no clips found for ${id}`}`);

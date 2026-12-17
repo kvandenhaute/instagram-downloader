@@ -2,6 +2,7 @@ import pMap from 'p-map';
 
 import type { MediaFeedPage } from '../lib/types';
 
+import { GRAPHQL_PATH } from '../lib/constants';
 import { logError } from '../lib/logger';
 import { fetchApi } from './api';
 import * as Buttons from './helpers/buttons';
@@ -51,7 +52,7 @@ async function getUserTagsFeed(userId: number, next?: string): Promise<MediaFeed
 		body.set('av', query.av);
 	}
 
-	const data = await fetchApi<UserTagsFeedResponse>('/graphql/query', body);
+	const data = await fetchApi<UserTagsFeedResponse>(GRAPHQL_PATH, body);
 	const feed = data.data.xdt_api__v1__usertags__user_id__feed_connection;
 	const items = await pMap(
 		feed.edges,

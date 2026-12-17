@@ -1,6 +1,6 @@
 import type { Message, MuxResponse, OffscreenMessage } from './messages';
 
-import { INSTAGRAM_ORIGIN } from './lib/constants';
+import { GRAPHQL_PATH, INSTAGRAM_ORIGIN } from './lib/constants';
 
 chrome.runtime.onMessage.addListener(
 	(message: Message, _sender, sendResponse) => {
@@ -101,6 +101,6 @@ chrome.webRequest.onBeforeRequest.addListener(
 			void chrome.storage.local.set({ [ storageKey ]: { docId, fbDtsg, lsd, av } });
 		}
 	},
-	{ urls: [ `${INSTAGRAM_ORIGIN}/graphql/query*` ], types: [ 'xmlhttprequest' ] },
+	{ urls: [ `${INSTAGRAM_ORIGIN}${GRAPHQL_PATH}*` ], types: [ 'xmlhttprequest' ] },
 	[ 'requestBody' ],
 );

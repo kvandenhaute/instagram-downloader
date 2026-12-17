@@ -1,7 +1,7 @@
 import type { InstagramMediaItem } from '../lib/instagram/types';
 import type { ReelItem, ReelsMedia, Url } from '../lib/types';
 
-import { INSTAGRAM_ORIGIN } from '../lib/constants';
+import { GRAPHQL_PATH, INSTAGRAM_ORIGIN } from '../lib/constants';
 import { findBestCandidate, getDashVideo } from '../lib/instagram/helpers';
 
 const STORIES_QUERY_NAME = 'PolarisStoriesV3ReelPageStandaloneQuery';
@@ -58,7 +58,7 @@ async function fetchReelsMedia(reelId: string): Promise<ReelsMedia> {
 		server_timestamps: 'true',
 	});
 
-	const response = await fetch(`${INSTAGRAM_ORIGIN}/graphql/query`, {
+	const response = await fetch(INSTAGRAM_ORIGIN + GRAPHQL_PATH, {
 		method: 'POST',
 		credentials: 'include',
 		headers: {
